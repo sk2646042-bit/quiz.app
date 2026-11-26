@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Basics Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="quiz">
+
+    <!-- Quiz screen -->
+    <section id="quizScreen">
+      <h1>Web Basics Quiz</h1>
+      <p class="sub">5 questions. Ek answer chuno, marks last me milenge.</p>
+
+      <div class="top">
+        <span id="counter">Question 1 of 5</span>
+        <span id="liveScore">Score: 0</span>
+      </div>
+
+      <p class="question" id="question"></p>
+      <div id="options"></div>
+
+      <button class="btn" id="nextBtn" disabled>Next</button>
+    </section>
+
+    <!-- Result screen -->
+    <section id="resultScreen" class="hidden">
+      <h1>Quiz complete</h1>
+      <div class="score" id="finalScore"></div>
+      <p id="verdict"></p>
+      <ul class="review" id="review"></ul>
+      <button class="btn" id="restartBtn">Try again</button>
+    </section>
+
+  </main>
+
+  <script >
+ // Saare questions yahan hain. answer = sahi option ka index (0 se start)
+const questions = [
+  {
+    q: "HTML ka full form kya hai?",
+    options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyper Tool Multi Language", "Home Text Markup Language"],
+    answer: 0
+  },
+  {
+    q: "Webpage ki styling ke liye kaunsi language use hoti hai?",
+    options: ["HTML", "CSS", "Python", "SQL"],
+    answer: 1
+  },
+  {
+    q: "JavaScript file ko HTML me jodne ke liye kaunsa tag use hota hai?",
+    options: ["<js>", "<javascript>", "<script>", "<code>"],
+    answer: 2
+  },
+  {
+    q: "Sabse bada heading tag kaunsa hai?",
+    options: ["<h6>", "<head>", "<h3>", "<h1>"],
+    answer: 3
+  },
+  {
+    q: "CSS me text ka color badalne ki property kaunsi hai?",
+    options: ["font-style", "color", "text-size", "bgcolor-text"],
+    answer: 1
+  }
+];
+
+let current = 0;       // abhi kaunsa question chal raha hai
+let score = 0;         // kitne sahi hue
+let userAnswers = [];  // user ne kya choose kiya
+
+// HTML elements pakad lo
+const quizScreen   = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+const counter      = document.getElementById("counter");
+const liveScore    = document.getElementById("liveScore");
+const questionEl   = document.getElementById("question");
+const optionsEl    = document.getElementById("options");
+const nextBtn      = document.getElementById("nextBtn");
+
+// Question screen par dikhao
+function showQuestion() {
+  const item = questions[current];
+
+  counter.textContent = "Question " + (current + 1) + " of " + questions.length;
+  liveScore.textContent = "Score: " + score;
+  questionEl.textContent = item.q;
+  optionsEl.innerHTML = "";
+  nextBtn.disabled = true;
+  nextBtn.textContent = (current === questions.length - 1) ? "Show result" : "Next";
+
+  item.options.forEach(function (text, index) {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = text;
+    btn.addEventListener("click", function () {
+      selectOption(index);
+    });
+    optionsEl.appendChild(btn);
+  });
+}
+
+// Option click hone par answer check karo
+function selectOption(index) {
+  const correct = questions[current].answer;
+  const buttons = optionsEl.querySelectorAll(".option");
+
+  userAnswers[current] = index;
+  if (index === correct) {
+    score++;
+  }
+
+  buttons.forEach(function (btn, i) {
+    btn.disabled = true;  // dobara click na ho
+    if (i === correct) {
+      btn.classList.add("right");
+    } else if (i === index) {
+      btn.classList.add("wrong");
+    }
+  });
+
+  liveScore.textContent = "Score: " + score;
+  nextBtn.disabled = false;
+}
+
+// Result screen dikhao
+function showResult() {
+  quizScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  const total = questions.length;
+  const percent = Math.round((score / total) * 100);
+
+  document.getElementById("finalScore").textContent = score + " / " + total;
+
+  let msg;
+  if (percent >= 80) {
+    msg = "Bahut badhiya! (" + percent + "%)";
+  } else if (percent >= 50) {
+    msg = "Achha hai, thoda aur improve karo. (" + percent + "%)";
+  } else {
+    msg = "Aur practice karo. (" + percent + "%)";
+  }
+  document.getElementById("verdict").textContent = msg;
+
+  // Har question ka review
+  const review = document.getElementById("review");
+  review.innerHTML = "";
+
+  questions.forEach(function (item, i) {
+    const li = document.createElement("li");
+    const isRight = (userAnswers[i] === item.answer);
+
+    const status = document.createElement("span");
+    status.className = isRight ? "ok" : "no";
+    status.textContent = isRight ? "Right" : "Wrong";
+    li.appendChild(status);
+
+    let line = " - " + item.q;
+    if (!isRight) {
+      line += " (Right answer: " + item.options[item.answer] + ")";
+    }
+    li.appendChild(document.createTextNode(line));
+    review.appendChild(li);
+  });
+}
+
+// Next button
+nextBtn.addEventListener("click", function () {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+});
+
+// Restart button
+document.getElementById("restartBtn").addEventListener("click", function () {
+  current = 0;
+  score = 0;
+  userAnswers = [];
+  resultScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+  showQuestion();
+});
+
+// Page khulte hi pehla question dikhao
+showQuestion();
+  </script>
+</body>
+</html>
